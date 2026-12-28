@@ -1,0 +1,61 @@
+[package]
+name = "uwudash"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+repository = "https://github.com/MinifyX/UwUDash"
+rust-version = "1.89"
+publish = false
+
+[dependencies]
+anyhow = "1"
+argon2 = { version = "0.5", default-features = false, features = ["alloc", "password-hash", "std"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "http2", "json", "tokio", "query", "multipart"] }
+base64 = "0.22"
+# WebAuthn: what authenticators send is CBOR.
+ciborium = "0.2"
+clap = { version = "4", features = ["derive", "env"] }
+# RSS and Atom in one parser.
+feed-rs = "2"
+futures-util = { version = "0.3", default-features = false }
+parking_lot = "0.12"
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "json", "http2", "query"] }
+# Session tokens, sealed secrets, random numbers and passkey signatures: the crypto rustls brings
+# along anyway.
+ring = "0.17"
+# Bundled SQLite, so the server never depends on whichever libsqlite3 is around. Also reads
+# Homarr's database for the import.
+rusqlite = { version = "0.40", features = ["bundled"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "time", "sync", "net", "fs"] }
+tower-http = { version = "0.7", features = ["limit", "set-header"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+webpki-roots = "1"
+
+[dev-dependencies]
+http-body-util = "0.1"
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }
+
+# Debug info is kept to line tables, and none for dependencies: a small target directory and fast
+# linking. Argon2 and ring are optimised even in debug builds, the tests hash and sign.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.ring]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+strip = true
+codegen-units = 4

@@ -1,0 +1,9 @@
+{
+  "name": "UwUDash",
+  "short_name": "UwUDash",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f4f6",
+  "theme_color": "#f8f4f6",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

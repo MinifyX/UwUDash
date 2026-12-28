@@ -1,0 +1,61 @@
+# UwUDash
+#
+#   1. cp .env.example .env   and set UWUDASH_ORIGIN to the address you open it at
+#   2. docker compose up -d
+#   3. docker compose logs uwudash | grep "setup code"
+#   4. open the address, enter the code, choose a password, add a passkey
+#
+# Machine-specific things (networks, a fixed address, Homarr's
+# database for the import) go into compose.override.yaml, which compose reads by itself.
+
+services:
+  uwudash:
+    image: ghcr.io/minifyx/uwudash:${UWUDASH_VERSION:-latest}
+    container_name: uwudash
+    restart: unless-stopped
+    environment:
+      UWUDASH_ORIGIN: ${UWUDASH_ORIGIN:?set UWUDASH_ORIGIN in .env}
+      # Set in compose.override.yaml, together with the mount, to import from Homarr.
+      UWUDASH_HOMARR_DB: ${UWUDASH_HOMARR_DB:-}
+      TZ: ${TZ:-Europe/Berlin}
+    ports:
+      - "${UWUDASH_BIND:-8080}:8080"
+    volumes:
+      - uwudash-data:/data
+    # Runs as uid 10001 on a read-only root file system with every capability dropped.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - default
+      - docker
+
+  # The Docker widget reads containers through this, never through the socket itself: only
+  # listing containers and the engine's info, nothing that changes anything.
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy:v0.5.0
+    container_name: uwudash-docker-proxy
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+      INFO: 1
+      POST: 0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    read_only: true
+    tmpfs:
+      - /run
+      - /tmp
+    networks:
+      - docker
+
+networks:
+  docker:
+    internal: true
+
+volumes:
+  uwudash-data:
